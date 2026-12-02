@@ -35,10 +35,10 @@ export async function Navbar() {
       <Link href="/" aria-label="نخلسپا" className="flex items-center gap-2 text-lg font-bold transition-opacity hover:opacity-80"
         style={{ color: 'var(--text-primary)' }}>
         <BrandLogoMark className="size-9 sm:size-10" />
-        <span className="hidden sm:inline">نخل<span className="text-[#C6A55B]">سپا</span></span>
+        <span className="text-sm sm:text-lg">نخل<span className="text-[#C6A55B]">سپا</span></span>
       </Link>
 
-      <div className="hidden sm:flex gap-5">
+      <div className="hidden gap-5 lg:flex">
         <Link href="/#services" className="text-xs transition-colors hover:text-[#C6A55B]"
           style={{ color: 'var(--text-muted)' }}>خدمات</Link>
         <Link href="/#how" className="text-xs transition-colors hover:text-[#C6A55B]"

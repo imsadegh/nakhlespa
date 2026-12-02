@@ -58,7 +58,7 @@ export function HeroSection() {
         >
           {stats.map(({ value, label, icon: Icon, color }) => (
             <motion.div key={label} variants={fadeUp} whileHover={reducedMotion ? undefined : { y: -3 }} transition={{ duration: 0.18 }}>
-              <GlassCard className="relative flex h-full min-h-28 flex-col items-center justify-center gap-2 overflow-hidden px-2 py-3 text-center sm:min-h-32 sm:px-4">
+              <GlassCard className="mobile-solid-card relative flex h-full min-h-28 flex-col items-center justify-center gap-2 overflow-hidden px-2 py-3 text-center sm:min-h-32 sm:px-4">
                 <div aria-hidden="true" className="absolute -top-6 size-20 rounded-full opacity-[0.08] blur-2xl" style={{ backgroundColor: color }} />
                 <Icon aria-hidden="true" size={18} strokeWidth={1.8} style={{ color }} />
                 <div className="text-xl font-bold leading-none sm:text-2xl" style={{ color }}>{value}</div>

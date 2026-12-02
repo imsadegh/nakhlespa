@@ -62,7 +62,7 @@ export function ServicesSection() {
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
             >
               <button onClick={handleBook} className="w-full text-right h-full">
-                <GlassCard gold={isGold} className="relative flex h-full min-h-[350px] cursor-pointer flex-col gap-4 overflow-hidden p-4 transition-shadow group hover:shadow-xl sm:p-5">
+                <GlassCard gold={isGold} className="mobile-solid-card relative flex h-full min-h-[350px] cursor-pointer flex-col gap-4 overflow-hidden p-4 transition-shadow group hover:shadow-xl sm:p-5">
                   <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full opacity-[0.08] blur-3xl" style={{ backgroundColor: color }} />
 
                   {/* header row */}

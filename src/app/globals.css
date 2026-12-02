@@ -260,6 +260,15 @@ body {
       0 2px 8px rgba(0,0,0,0.12);
   }
 
+  @media (max-width: 639px) {
+    .glass.mobile-solid-card,
+    .glass-gold.mobile-solid-card {
+      background: var(--card);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
   .text-site-primary  { color: var(--text-primary) !important; }
   .text-site-muted    { color: var(--text-muted) !important; }
   .text-site-faint    { color: var(--text-faint) !important; }
