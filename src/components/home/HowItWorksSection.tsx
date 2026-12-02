@@ -29,7 +29,7 @@ export function HowItWorksSection() {
             transition={{ duration: reducedMotion ? 0 : 0.42, delay: reducedMotion ? 0 : i * 0.1, ease: [0.22, 1, 0.36, 1] }}
             whileHover={reducedMotion ? undefined : { y: -4 }}
           >
-            <GlassCard className="relative flex h-full items-start gap-4 overflow-hidden p-4 transition-colors hover:border-white/20 sm:flex-col sm:items-center sm:gap-3 sm:p-6 sm:text-center">
+            <GlassCard className="mobile-solid-card relative flex h-full items-start gap-4 overflow-hidden p-4 transition-colors hover:border-white/20 sm:flex-col sm:items-center sm:gap-3 sm:p-6 sm:text-center">
               <div aria-hidden="true" className="absolute -bottom-12 -left-10 size-28 rounded-full opacity-[0.08] blur-3xl" style={{ backgroundColor: s.color }} />
               <div className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold" style={{ color: s.color, borderColor: `${s.color}55`, backgroundColor: `${s.color}18`, boxShadow: `0 4px 16px ${s.color}35` }}>
                 {s.n}
