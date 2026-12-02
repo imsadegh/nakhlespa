@@ -9,6 +9,7 @@ const payer = {
   id: 'payer', token: 'confirmation', bookingCode: 'NS-1234ABCD', serviceId: 'service', groupToken: 'group',
   status: BookingStatus.PENDING_PAYMENT, discountAmount: 50, addonsPricePaid: 20,
   date: new Date('2026-11-01'), startTime: '10:00', customerName: 'Customer', customerPhone: '09123456789',
+  paymentExpiresAt: new Date('2099-01-01T00:00:00Z'),
 }
 const friend = {
   ...payer, id: 'friend', token: 'friend-confirmation', bookingCode: 'NS-FRIEND1',
@@ -20,6 +21,7 @@ const groupRows = [
 ]
 let verified = false
 let rejectPayment = false
+let expiredHold = false
 let failSms = false
 let expectedAmount = 190
 let writes: Record<string, unknown>[] = []
@@ -47,7 +49,10 @@ const db = {
       expect(verified).toBe(true)
       writes.push(values)
       return { where() {
-        return { returning: async () => [{ id: payer.id }], then: (resolve: (value: unknown) => unknown) => Promise.resolve([]).then(resolve) }
+        return {
+          returning: async () => values.status === BookingStatus.PAID && expiredHold ? [] : [{ id: payer.id }],
+          then: (resolve: (value: unknown) => unknown) => Promise.resolve([]).then(resolve),
+        }
       } }
     } }
   },
@@ -75,12 +80,14 @@ beforeEach(() => {
   clock = spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-30T06:30:00Z'))
   verified = false
   rejectPayment = false
+  expiredHold = false
   failSms = false
   writes = []
   joinedReads = 0
   messages = []
   adminSms.mockClear()
   payer.status = BookingStatus.PENDING_PAYMENT
+  payer.paymentExpiresAt = new Date('2099-01-01T00:00:00Z')
   customizations = [{ pricePaid: 30 }]
   expectedAmount = 210
 })
@@ -126,6 +133,16 @@ test('never records a failed verification as paid', async () => {
   const response = await GET(new NextRequest('https://spa.test/api/bookings/verify?success=1&trackId=12345'))
   expect(response.headers.get('location')).toBe('https://spa.test/booking/failed')
   expect(writes).toHaveLength(0)
+  expect(messages).toHaveLength(0)
+})
+
+test('does not confirm a verified payment after its hold expired and retains the receipt for follow-up', async () => {
+  expiredHold = true
+  payer.paymentExpiresAt = new Date('2000-01-01T00:00:00Z')
+  const response = await GET(new NextRequest('https://spa.test/api/bookings/verify?success=1&trackId=12345'))
+  expect(response.headers.get('location')).toBe('https://spa.test/booking/failed')
+  expect(writes).toContainEqual({ status: BookingStatus.CANCELLED, zibalRefId: '9876' })
+  expect(writes.some(values => values.status === BookingStatus.CANCELLED)).toBe(true)
   expect(messages).toHaveLength(0)
 })
 

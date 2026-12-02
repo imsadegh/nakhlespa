@@ -8,6 +8,7 @@ let existing: { serviceId: string; nameFa: string; tier: null; startTime: string
 let includeVip = false
 let blocks: { gender: Gender | null; startTime: string; endTime: string }[] = []
 let blockQuery: ReturnType<PgDialect['sqlToQuery']> | undefined
+let bookingQuery: ReturnType<PgDialect['sqlToQuery']> | undefined
 
 const db = {
   $count: () => 4,
@@ -20,6 +21,7 @@ const db = {
     const result = { then: (resolve: (value: unknown) => unknown) => Promise.resolve(rows).then(resolve), limit: async () => rows }
     const joined = { ...result, where: (condition: SQL) => {
       if (table === blockedSlots) blockQuery = new PgDialect().sqlToQuery(condition)
+      if (table === bookings) bookingQuery = new PgDialect().sqlToQuery(condition)
       return result
     } }
     return { ...joined, innerJoin: () => joined }
@@ -57,6 +59,13 @@ test('looks up blocks by inclusive date range as well as single-day date', async
   expect(blockQuery?.sql).toContain('"blocked_slots"."date" <= $2')
   expect(blockQuery?.sql).toContain('"blocked_slots"."endDate" >= $3')
   expect(blockQuery?.params).toEqual(Array(3).fill('2026-11-04T00:00:00.000Z'))
+})
+
+test('keeps pending bookings reserved only while their payment hold is active', async () => {
+  await generate('2026-11-04')
+  expect(bookingQuery?.sql).toContain('"bookings"."paymentExpiresAt" >')
+  expect(bookingQuery?.sql).toContain('"bookings"."status" =')
+  expect(bookingQuery?.params).toContain('2026-11-03T09:20:00.000Z')
 })
 
 test('retains elapsed slots and reserves the rest period before closing', async () => {

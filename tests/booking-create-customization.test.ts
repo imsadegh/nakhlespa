@@ -134,6 +134,17 @@ describe('POST /api/bookings/create customization boundary', () => {
     expect(persistedBookings[0].customization).not.toBe(persistedBookings[1].customization)
   })
 
+  test('stores a 10-minute payment hold on newly created bookings', async () => {
+    resetSpies()
+    const beforeCreate = Date.now()
+    const response = await POST(request([booking('service-one', getDefaultCustomization())]) as never)
+    const holdExpiry = persistedBookings[0].paymentExpiresAt as Date
+    expect(response.status).toBe(200)
+    expect(holdExpiry).toBeInstanceOf(Date)
+    expect(holdExpiry.getTime()).toBeGreaterThanOrEqual(beforeCreate + 10 * 60 * 1000)
+    expect(holdExpiry.getTime()).toBeLessThanOrEqual(Date.now() + 10 * 60 * 1000)
+  })
+
   test.each([
     ['missing customization', undefined],
     ['malformed customization', { musicGenre: 'POP' }],
