@@ -68,13 +68,12 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       onClick={cycle}
+      aria-label={`تم: ${LABEL[theme]}`}
       title={`تم: ${LABEL[theme]}`}
-      className={cn(`flex h-10 w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs transition-colors
-        bg-white/[0.07] border border-white/[0.12] hover:bg-white/[0.13]
-        text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)]`, className)}
+      className={cn(`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors
+        text-[color:var(--text-muted)] hover:bg-white/[0.08] hover:text-[color:var(--text-primary)]`, className)}
     >
       <ThemeIcon theme={theme} />
-      <span>{LABEL[theme]}</span>
     </button>
   )
 }

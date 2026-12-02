@@ -21,8 +21,8 @@ export async function Navbar() {
     <>
     <div className="fixed top-0 inset-x-0 h-20 pointer-events-none"
       style={{ zIndex: 49, background: 'linear-gradient(to bottom, color-mix(in srgb, var(--bg-base) 85%, transparent) 0%, transparent 100%)' }} />
-    <div className="fixed top-0 inset-x-0 z-50 flex justify-center px-3 sm:px-6 pt-3 pointer-events-none">
-    <nav className="w-full max-w-screen-xl flex items-center justify-between px-5 sm:px-7 py-3
+    <div className="fixed top-0 inset-x-0 z-50 flex justify-center px-2 sm:px-6 pt-3 pointer-events-none">
+    <nav className="w-full max-w-screen-xl flex items-center justify-between px-3 sm:px-7 py-3
       rounded-2xl pointer-events-auto
       backdrop-blur-[40px] sm:backdrop-blur-[56px] saturate-150
       border shadow-[0_4px_24px_rgba(0,0,0,0.10),0_1px_4px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.20)]"
@@ -45,7 +45,7 @@ export async function Navbar() {
           style={{ color: 'var(--text-muted)' }}>تماس</Link>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeToggle />
         <CustomerBookingsDrawer customerName={latestBooking?.customerName ?? null} />
         <NavBookButton />

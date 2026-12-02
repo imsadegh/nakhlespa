@@ -75,14 +75,14 @@ export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { 
         type="button"
         onClick={() => handleOpenChange(true)}
         aria-label="رزروهای من"
-        className="hidden h-10 items-center gap-2 rounded-xl border border-[#C6A55B]/25 bg-[var(--bg-surface)] px-2.5 text-[var(--text-primary)] shadow-sm transition hover:border-[#C6A55B]/55 hover:bg-[#C6A55B]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A55B]/40 sm:inline-flex"
+        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[#C6A55B]/25 bg-[var(--bg-surface)] px-2 text-[var(--text-primary)] shadow-sm transition hover:border-[#C6A55B]/55 hover:bg-[#C6A55B]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A55B]/40 sm:h-12 sm:px-3"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#C6A55B]/15 text-[#A8873A]">
-          <UserRound size={14} aria-hidden="true" />
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#C6A55B]/15 text-[#A8873A] sm:size-8">
+          <UserRound size={16} aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-col items-start leading-tight">
-          <span className="max-w-24 truncate text-xs">{customerName ?? 'رزروهای من'}</span>
-          {customerName && <span className="text-[9px] text-site-muted">رزروهای من</span>}
+          {customerName && <span className="hidden max-w-36 truncate text-sm sm:block">{customerName}</span>}
+          <span className="text-xs sm:text-sm">رزروهای من</span>
         </span>
       </button>
       <DrawerContent className="max-h-[90dvh]">
