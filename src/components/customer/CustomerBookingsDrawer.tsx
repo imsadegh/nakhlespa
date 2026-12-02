@@ -17,10 +17,17 @@ import {
 
 type DrawerBookings = React.ComponentProps<typeof BookingHistoryList>['bookings']
 
-export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { customerName: string | null }) {
+export function CustomerBookingsDrawer({
+  customerName: initialCustomerName,
+  isAuthenticated: initialIsAuthenticated,
+}: {
+  customerName: string | null
+  isAuthenticated: boolean
+}) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(initialIsAuthenticated)
   const [bookings, setBookings] = useState<DrawerBookings | null>(null)
   const [completedCount, setCompletedCount] = useState(0)
   const [selectedBooking, setSelectedBooking] = useState<FullBooking | null>(null)
@@ -31,6 +38,7 @@ export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { 
     try {
       const response = await fetch('/api/customer/bookings')
       if (!response.ok) {
+        if (response.status === 401) setIsAuthenticated(false)
         setBookings(null)
         return
       }
@@ -46,7 +54,8 @@ export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { 
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen)
-    if (nextOpen) void loadBookings()
+    if (nextOpen && isAuthenticated) void loadBookings()
+    else if (nextOpen) setBookings(null)
     else setSelectedBooking(null)
   }
 
@@ -54,6 +63,7 @@ export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { 
     setLoading(true)
     try {
       await fetch('/api/customer/auth/logout', { method: 'POST' })
+      setIsAuthenticated(false)
       setBookings(null)
       setCustomerName(null)
       setCompletedCount(0)
@@ -65,6 +75,7 @@ export function CustomerBookingsDrawer({ customerName: initialCustomerName }: { 
   }
 
   async function handleAuthenticated() {
+    setIsAuthenticated(true)
     await loadBookings()
     router.refresh()
   }

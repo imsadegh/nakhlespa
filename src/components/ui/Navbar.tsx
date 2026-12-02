@@ -49,7 +49,10 @@ export async function Navbar() {
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeToggle />
-        <CustomerBookingsDrawer customerName={latestBooking?.customerName ?? null} />
+        <CustomerBookingsDrawer
+          customerName={latestBooking?.customerName ?? null}
+          isAuthenticated={Boolean(session)}
+        />
         <NavBookButton />
       </div>
     </nav>
