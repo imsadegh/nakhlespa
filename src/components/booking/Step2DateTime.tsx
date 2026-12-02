@@ -5,6 +5,7 @@ import { GoldButton } from '@/components/ui/GoldButton'
 import { GhostButton } from '@/components/ui/GhostButton'
 import type { WizardState, SlotDTO } from '@/types'
 import { getTehranDate, isSlotPast } from '@/lib/slot-time'
+import { isSlotDTOList } from '@/lib/slot-response'
 
 type Props = { state: WizardState; update: (p: Partial<WizardState>) => void; goNext: () => void; goBack: () => void }
 
@@ -34,6 +35,8 @@ function iranianDayOfWeek(dateStr: string): number {
 export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   const [slots, setSlots] = useState<SlotDTO[]>([])
   const [loading, setLoading] = useState(false)
+  const [slotsError, setSlotsError] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
   const [closedDays, setClosedDays] = useState<Set<number> | null>(null)
   const [now, setNow] = useState(() => new Date())
   const dates = getDates(now)
@@ -74,16 +77,29 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   useEffect(() => {
     if (!state.date || !firstServiceId || !state.gender) return
     setSlots([]); update({ startTime: undefined, endTime: undefined })
+    setSlotsError(false)
     setLoading(true)
+    const controller = new AbortController()
     const params = new URLSearchParams({ date: state.date, serviceId: firstServiceId, gender: state.gender })
     if (allServicesChosen) params.set('bookingPlans', bookingPlansKey)
     else params.set('count', String(personCount))
     const url = `/api/slots?${params}`
-    fetch(url)
-      .then(r => r.json())
-      .then((data: SlotDTO[]) => setSlots(data))
-      .finally(() => setLoading(false))
-  }, [state.date, firstServiceId, allServicesChosen, bookingPlansKey, personCount, state.gender, update])
+    fetch(url, { signal: controller.signal })
+      .then(async response => {
+        const data: unknown = await response.json()
+        if (!response.ok || !isSlotDTOList(data)) throw new Error('Invalid slots response')
+        setSlots(data)
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setSlots([])
+        setSlotsError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [state.date, firstServiceId, allServicesChosen, bookingPlansKey, personCount, state.gender, retryCount, update])
 
   return (
     <div>
@@ -141,6 +157,15 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
           <p className="text-[10px] tracking-widest mb-3" style={{ color: 'var(--text-faint)' }}>— ساعت‌های موجود</p>
           {loading ? (
             <p className="text-xs text-center py-8" style={{ color: 'var(--text-muted)' }}>در حال بارگذاری...</p>
+          ) : slotsError ? (
+            <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>دریافت زمان‌های موجود ناموفق بود.</p>
+              <button type="button" onClick={() => setRetryCount(count => count + 1)}
+                className="min-h-11 rounded-xl border px-4 text-xs font-medium transition-colors"
+                style={{ color: 'var(--text-primary)', borderColor: 'var(--border-base)', background: 'var(--bg-surface)' }}>
+                تلاش دوباره
+              </button>
+            </div>
           ) : slots.length === 0 ? (
             <p className="text-xs text-center py-8" style={{ color: 'var(--text-muted)' }}>ظرفیتی برای این روز موجود نیست</p>
           ) : (
