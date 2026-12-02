@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lte, ne, or } from 'drizzle-orm'
+import { and, eq, gt, gte, inArray, lte, ne, or } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { BookingStatus, addons, blockedSlots, bookings, services, workingHours } from '@/db/schema'
 import type { Gender, SlotDTO } from '@/types'
@@ -49,7 +49,13 @@ export async function getSlotsForServices(
     serviceId: bookings.serviceId, startTime: bookings.startTime, endTime: bookings.endTime,
     nameFa: services.nameFa, tier: services.tier,
   }).from(bookings).innerJoin(services, eq(bookings.serviceId, services.id))
-    .where(and(eq(bookings.date, jsDate), ne(bookings.status, BookingStatus.CANCELLED)))
+    .where(and(
+      eq(bookings.date, jsDate),
+      or(
+        inArray(bookings.status, [BookingStatus.PAID, BookingStatus.CONFIRMED]),
+        and(eq(bookings.status, BookingStatus.PENDING_PAYMENT), gt(bookings.paymentExpiresAt, new Date())),
+      ),
+    ))
   const ranges = existing.map(booking => ({
     serviceId: booking.serviceId,
     start: timeToMinutes(booking.startTime),

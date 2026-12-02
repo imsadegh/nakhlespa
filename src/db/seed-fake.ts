@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { db } from '../lib/db'
+import { BOOKING_PAYMENT_HOLD_MS } from '../lib/booking-payment'
 import { BookingStatus, Gender, bookings, services } from './schema'
 
 function daysFromNow(days: number): Date {
@@ -42,6 +43,7 @@ async function seedFakeData() {
         date: daysFromNow(booking.daysOffset),
         startTime: booking.startTime,
         endTime: booking.endTime,
+        paymentExpiresAt: new Date(Date.now() + BOOKING_PAYMENT_HOLD_MS),
         gender: Gender.MALE,
         status: booking.status,
         zibalRefId: booking.refId,

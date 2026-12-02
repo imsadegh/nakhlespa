@@ -12,6 +12,7 @@ import { getReservedMinutes, MAX_SIMULTANEOUS_BOOKINGS } from '@/lib/booking-tim
 import type { Booking } from '@/db/schema'
 import { randomUUID } from 'crypto'
 import type { BookingCreateInput, BookingCustomization, Gender } from '@/types'
+import { BOOKING_PAYMENT_HOLD_MS } from '@/lib/booking-payment'
 
 function addMinutesToTime(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number)
@@ -198,11 +199,12 @@ export async function POST(req: NextRequest) {
     if (!slots.some(slot => slot.startTime === bookings[0].startTime && !slot.taken)) return []
 
     const created: Booking[] = []
+    const paymentExpiresAt = new Date(Date.now() + BOOKING_PAYMENT_HOLD_MS)
     for (const { b, selectedAddons, addonsPricePaid, customizationSnapshots, endTime, validatedCustomization, validatedHealthIntake } of bookingData) {
       const [booking] = await tx.insert(bookingsTable).values({
         serviceId: b.serviceId, customerName: b.customerName, customerPhone: b.customerPhone,
         customerNotes: b.customerNotes, date: bookingDate, startTime: b.startTime, endTime,
-        gender, status: BookingStatus.PENDING_PAYMENT, addonsPricePaid, groupToken,
+        gender, status: BookingStatus.PENDING_PAYMENT, paymentExpiresAt, addonsPricePaid, groupToken,
         customization: validatedCustomization,
         healthIntake: validatedHealthIntake,
         discountCodeId, discountAmount,

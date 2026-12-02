@@ -71,6 +71,13 @@
       "when": 1795522077960,
       "tag": "0009_booking-sms-outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796232080754,
+      "tag": "0010_booking-payment-hold",
+      "breakpoints": true
     }
   ]
 }

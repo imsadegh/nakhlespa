@@ -1,0 +1,1 @@
+export const BOOKING_PAYMENT_HOLD_MS = 10 * 60 * 1000

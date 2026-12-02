@@ -1,6 +1,6 @@
 import { BookingStatus, bookings } from '@/db/schema'
 import { db } from '@/lib/db'
-import { and, asc, count, desc, eq, gte, gt, lt, ne } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, gt, lt, ne, or } from 'drizzle-orm'
 import { BookingDetailDialog } from '../bookings/BookingDetailDialog'
 import type { BookingRow } from '../bookings/columns'
 
@@ -36,10 +36,11 @@ const genderStyle = {
 export default async function DashboardPage() {
   const todayStr = new Date().toISOString().split('T')[0]
   const today = new Date(todayStr + 'T00:00:00.000Z')
+  const activePendingPayment = or(ne(bookings.status, BookingStatus.PENDING_PAYMENT), gt(bookings.paymentExpiresAt, new Date()))
 
   const [todayResult, upcomingResult, paidResult] = await Promise.all([
-    db.select({ count: count() }).from(bookings).where(and(eq(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED))),
-    db.select({ count: count() }).from(bookings).where(and(gt(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED))),
+    db.select({ count: count() }).from(bookings).where(and(eq(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED), activePendingPayment)),
+    db.select({ count: count() }).from(bookings).where(and(gt(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED), activePendingPayment)),
     db.select({ count: count() }).from(bookings).where(eq(bookings.status, BookingStatus.PAID)),
   ])
   const todayCount = todayResult[0].count
@@ -47,14 +48,14 @@ export default async function DashboardPage() {
   const totalPaid = paidResult[0].count
 
   const upcoming = await db.query.bookings.findMany({
-    where: and(gte(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED)),
+    where: and(gte(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED), activePendingPayment),
     with: { service: true, addons: { with: { addon: true } }, customizations: true, discountCode: true },
     orderBy: [asc(bookings.date), asc(bookings.startTime)],
     limit: 10,
   })
 
   const past = await db.query.bookings.findMany({
-    where: and(lt(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED)),
+    where: and(lt(bookings.date, today), ne(bookings.status, BookingStatus.CANCELLED), activePendingPayment),
     with: { service: true, addons: { with: { addon: true } }, customizations: true, discountCode: true },
     orderBy: [desc(bookings.date), desc(bookings.startTime)],
     limit: 10,

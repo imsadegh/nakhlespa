@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, gt, inArray, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { BookingStatus, bookings, bookingCustomizations, services, smsReminders } from '@/db/schema'
 import { zibalVerify } from '@/lib/zibal'
@@ -56,12 +56,34 @@ export async function GET(req: NextRequest) {
     const { refId } = await zibalVerify(trackId, Math.max(0, totalPrice + customizationPrice - payer.discountAmount))
 
     // Mark all group bookings PAID and store refId on payer
+    const now = new Date()
     const recorded = await db.transaction(async tx => {
       // Record customer notifications atomically with payment so the worker can recover them.
       const updated = await tx.update(bookings).set({ status: BookingStatus.PAID, zibalRefId: refId })
-        .where(and(eq(bookings.id, payer.id), eq(bookings.status, BookingStatus.PENDING_PAYMENT)))
+        .where(and(
+          eq(bookings.id, payer.id),
+          eq(bookings.status, BookingStatus.PENDING_PAYMENT),
+          gt(bookings.paymentExpiresAt, now),
+        ))
         .returning({ id: bookings.id })
-      if (updated.length === 0) return false
+      if (updated.length === 0) {
+        const expired = await tx.update(bookings).set({ status: BookingStatus.CANCELLED, zibalRefId: refId })
+          .where(and(
+            eq(bookings.id, payer.id),
+            eq(bookings.status, BookingStatus.PENDING_PAYMENT),
+            lte(bookings.paymentExpiresAt, now),
+          ))
+          .returning({ id: bookings.id })
+        if (expired.length) {
+          await tx.update(bookings).set({ status: BookingStatus.CANCELLED })
+            .where(groupToken ? and(eq(bookings.groupToken, groupToken), eq(bookings.status, BookingStatus.PENDING_PAYMENT)) : and(eq(bookings.id, payer.id), eq(bookings.status, BookingStatus.PENDING_PAYMENT)))
+          console.error('Verified payment arrived after booking hold expired; refund or customer follow-up required', {
+            bookingCode: payer.bookingCode,
+            refId,
+          })
+        }
+        return false
+      }
       await tx.update(bookings).set({ status: BookingStatus.PAID })
         .where(groupToken ? eq(bookings.groupToken, groupToken) : eq(bookings.id, payer.id))
       if (!MOCK_PAYMENT) {
@@ -81,7 +103,7 @@ export async function GET(req: NextRequest) {
       return true
     })
     paymentRecorded = true
-    if (!recorded) return NextResponse.redirect(`${siteUrl}/booking/confirm/${payer.token}`)
+    if (!recorded) return NextResponse.redirect(`${siteUrl}/booking/failed`)
 
     if (MOCK_PAYMENT) return NextResponse.redirect(`${siteUrl}/booking/confirm/${payer.token}`)
 

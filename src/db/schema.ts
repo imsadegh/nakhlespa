@@ -130,6 +130,7 @@ export const bookings = pgTable(
     date: date('date', { mode: 'date' }).notNull(),
     startTime: text('startTime').notNull(),
     endTime: text('endTime').notNull(),
+    paymentExpiresAt: timestamp('paymentExpiresAt', { precision: 3 }).notNull(),
     gender: genderEnum('gender').notNull(),
     status: bookingStatusEnum('status').notNull().default('PENDING_PAYMENT'),
     zibalTrackId: text('zibalTrackId'),
