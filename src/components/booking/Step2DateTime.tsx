@@ -5,7 +5,7 @@ import { GoldButton } from '@/components/ui/GoldButton'
 import { GhostButton } from '@/components/ui/GhostButton'
 import type { WizardState, SlotDTO } from '@/types'
 import { getTehranDate, isSlotPast } from '@/lib/slot-time'
-import { isSlotDTOList } from '@/lib/slot-response'
+import { hasBookableSlots, isSlotDTOList } from '@/lib/slot-response'
 
 type Props = { state: WizardState; update: (p: Partial<WizardState>) => void; goNext: () => void; goBack: () => void }
 
@@ -38,6 +38,7 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   const [slotsError, setSlotsError] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const [closedDays, setClosedDays] = useState<Set<number> | null>(null)
+  const [unavailableDates, setUnavailableDates] = useState<Set<string>>(() => new Set())
   const [now, setNow] = useState(() => new Date())
   const dates = getDates(now)
   const selectedTimeExpired = !!state.date && !!state.startTime && isSlotPast(state.date, state.startTime, now)
@@ -76,6 +77,7 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
 
   useEffect(() => {
     if (!state.date || !firstServiceId || !state.gender) return
+    const requestedDate = state.date
     setSlots([]); update({ startTime: undefined, endTime: undefined })
     setSlotsError(false)
     setLoading(true)
@@ -89,6 +91,12 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
         const data: unknown = await response.json()
         if (!response.ok || !isSlotDTOList(data)) throw new Error('Invalid slots response')
         setSlots(data)
+        setUnavailableDates(current => {
+          const next = new Set(current)
+          if (hasBookableSlots(data, requestedDate)) next.delete(requestedDate)
+          else next.add(requestedDate)
+          return next
+        })
       })
       .catch(() => {
         if (controller.signal.aborted) return
@@ -118,10 +126,12 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
             const label = new Date(y, mo - 1, day).toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' })
             const selected = state.date === d
             const closed = closedDays !== null && closedDays.has(iranianDayOfWeek(d))
-            if (closed) {
+            const unavailable = unavailableDates.has(d)
+            if (closed || unavailable) {
               return (
-                <div key={d} title="این روز تعطیل است"
-                  className="relative flex-shrink-0 px-4 py-2.5 rounded-xl text-xs select-none cursor-not-allowed overflow-hidden"
+                <div key={d} title={closed ? 'این روز تعطیل است' : 'برای این روز نوبت قابل رزرو نیست'}
+                  aria-label={`${label}، ${closed ? 'روز تعطیل' : 'نوبت موجود نیست'}`}
+                  className="relative flex flex-shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs select-none cursor-not-allowed overflow-hidden"
                   style={{
                     color: 'var(--text-faint)',
                     background: 'var(--bg-surface)',
@@ -129,6 +139,7 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
                     opacity: 0.5,
                   }}>
                   <span className="line-through">{label}</span>
+                  {unavailable && <span className="text-[9px] leading-3">بدون نوبت</span>}
                   <span className="pointer-events-none absolute inset-0 rounded-xl"
                     style={{
                       backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 4px, rgba(255,255,255,0.06) 4px, rgba(255,255,255,0.06) 5px)',
@@ -168,6 +179,10 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
             </div>
           ) : slots.length === 0 ? (
             <p className="text-xs text-center py-8" style={{ color: 'var(--text-muted)' }}>ظرفیتی برای این روز موجود نیست</p>
+          ) : !hasBookableSlots(slots, state.date, now) ? (
+            <p className="rounded-xl border px-3 py-5 text-center text-xs" style={{ borderColor: 'var(--border-base)', color: 'var(--text-muted)', background: 'var(--bg-surface)' }}>
+              برای این روز نوبت قابل رزرو نیست؛ روز دیگری را انتخاب کنید.
+            </p>
           ) : (
             <motion.div className="flex flex-wrap gap-2 mb-4"
               variants={{ show: { transition: { staggerChildren: 0.05 } } }} initial="hidden" animate="show">
