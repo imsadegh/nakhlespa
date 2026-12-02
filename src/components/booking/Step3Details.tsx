@@ -79,20 +79,21 @@ function HealthQuestionnaire({
               </QuestionnaireDescription>
               <QuestionnaireChoices className={cn(
                 section.key === 'illnesses' || section.key === 'skinAndSensitivity'
-                  ? 'grid grid-cols-1 gap-2 sm:grid-cols-2'
+                  ? 'grid grid-cols-2 gap-2'
                   : 'flex flex-col gap-2',
               )}>
-                {conditions.map(condition => {
+                {conditions.map((condition, index) => {
                   const id = `health-${section.key}-${condition.key}`
+                  const finalIllnessSpansRow = section.key === 'illnesses' && conditions.length % 2 === 1 && index === conditions.length - 1
                   return (
-                    <label key={condition.key} htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-base)' }}>
+                    <label key={condition.key} htmlFor={id} className={cn('flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs', finalIllnessSpansRow && 'col-span-2')} style={{ borderColor: 'var(--border-base)' }}>
                       <Checkbox
                         id={id}
                         aria-label={condition.label}
                         checked={intake.conditions[condition.key] === true}
                         onCheckedChange={checked => setCondition(condition.key, checked === true)}
                       />
-                      <span>{condition.label}</span>
+                      <span className="min-w-0">{condition.label}</span>
                     </label>
                   )
                 })}

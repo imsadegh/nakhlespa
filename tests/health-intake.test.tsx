@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Step3Details } from '@/components/booking/Step3Details'
-import { getDefaultHealthIntake } from '@/lib/health-intake'
+import { getDefaultHealthIntake, HEALTH_INTAKE_SECTIONS } from '@/lib/health-intake'
 import type { Person, WizardState } from '@/types'
 
 function person(overrides: Partial<Person> = {}): Person {
@@ -45,7 +45,10 @@ describe('details health questionnaire', () => {
     expect(html).toContain('بارداری')
     expect(html).toContain('عادت ماهیانه')
     expect(html).toContain('هیچ‌کدام از موارد بالا را ندارم')
-    expect(html).toContain('grid grid-cols-1 gap-2 sm:grid-cols-2')
+    expect(html).toContain('grid grid-cols-2 gap-2')
+    expect(HEALTH_INTAKE_SECTIONS.find(section => section.key === 'skinAndSensitivity')?.conditions.map(condition => condition.key)).toEqual([
+      'coldOrFever', 'skinFungusOrAcne', 'psoriasis', 'varicoseVeins',
+    ])
     expect(html).toContain('col-span-full h-14')
     expect(html).not.toContain('توضیحات پزشکی (اختیاری)')
     expect(html).toContain('disabled=""')
@@ -57,6 +60,7 @@ describe('details health questionnaire', () => {
 
     expect(html).not.toContain('بارداری')
     expect(html).not.toContain('عادت ماهیانه')
+    expect(html).toContain('col-span-2')
     expect(html).toContain('disabled=""')
   })
 

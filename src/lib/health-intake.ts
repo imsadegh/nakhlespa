@@ -54,8 +54,8 @@ export const HEALTH_INTAKE_SECTIONS: readonly HealthIntakeSection[] = [
     label: 'پوست و حساسیت',
     conditions: [
       { key: 'coldOrFever', label: 'تب و سرماخوردگی' },
-      { key: 'psoriasis', label: 'پسوریازیس' },
       { key: 'skinFungusOrAcne', label: 'زگیل، قارچ پوستی، آکنه' },
+      { key: 'psoriasis', label: 'پسوریازیس' },
       { key: 'varicoseVeins', label: 'واریس' },
     ],
   },
