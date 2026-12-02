@@ -5,6 +5,7 @@ import { GlassCard } from '@/components/ui/GlassCard'
 import { GoldButton } from '@/components/ui/GoldButton'
 import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
+import { BrandLogoMark } from '@/components/ui/BrandLogoMark'
 
 const inputClass = 'w-full glass rounded-xl px-4 py-3 text-sm bg-transparent outline-none focus:ring-1 focus:ring-[rgba(198,165,91,0.4)]'
 
@@ -36,8 +37,9 @@ export default function AdminLoginPage() {
       <AmbientBackground />
       <div className="relative z-10 w-full min-h-screen flex flex-col items-center justify-center px-6">
         <div className="w-full max-w-sm">
-          <div className="text-2xl font-bold mb-1 text-center" style={{ color: 'var(--text-primary)' }}>
-            نخل<span className="text-[#C6A55B]">سپا</span>
+          <div className="mb-1 flex items-center justify-center gap-2 text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
+            <BrandLogoMark className="size-12" />
+            <span>نخل<span className="text-[#C6A55B]">سپا</span></span>
           </div>
           <p className="text-xs text-center mb-8" style={{ color: 'var(--text-faint)' }}>پنل مدیریت</p>
           <GlassCard className="w-full p-6 space-y-3">

@@ -6,6 +6,7 @@ import { HEALTH_INTAKE_SECTIONS, type HealthIntake } from '@/lib/health-intake'
 import { CUPPING_NOTICE, CUSTOMIZATION_FIELD_LABELS, formatCustomization } from '@/lib/booking-customization'
 import { PrintHealthFormButton } from '@/components/admin/PrintHealthFormButton'
 import type { BookingCustomization, CustomizationKey } from '@/types'
+import { BrandLogoMark } from '@/components/ui/BrandLogoMark'
 
 type PrintableBooking = {
   id: string
@@ -58,8 +59,9 @@ function HealthFormPage({ booking }: { booking: PrintableBooking }) {
     <section dir="rtl" data-health-form-page className="health-form-page mx-auto max-w-3xl bg-white p-8 text-[#17251e]">
       <div className="mb-5 flex items-start justify-between gap-4 border-b border-[#d8d2c4] pb-4">
         <div>
-          <div className="mb-2 text-lg font-bold" aria-label="نخلسپا">
-            نخل<span className="text-[#C6A55B]">سپا</span>
+          <div className="mb-2 flex items-center gap-2 text-lg font-bold" aria-label="نخلسپا">
+            <BrandLogoMark className="size-10" />
+            <span>نخل<span className="text-[#C6A55B]">سپا</span></span>
           </div>
           <h1 className="text-2xl font-semibold">فرم سلامت</h1>
           <p className="mt-1 text-sm text-[#5e665f]">لطفاً اطلاعات سلامت خود را با دقت بررسی کنید.</p>

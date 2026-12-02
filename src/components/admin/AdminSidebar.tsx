@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, CalendarDays, Clock, Leaf, LogOut, PanelRightClose, PanelRightOpen, Tag } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, Clock, LogOut, PanelRightClose, PanelRightOpen, Tag } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { authClient } from '@/lib/auth-client'
+import { BrandLogoMark } from '@/components/ui/BrandLogoMark'
 
 const links = [
   { href: '/admin/dashboard',  label: 'داشبورد',   icon: LayoutDashboard },
@@ -46,9 +47,7 @@ export function AdminSidebar() {
     >
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-2">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary/15 text-sidebar-primary group-data-[collapsible=icon]:hidden">
-            <Leaf className="size-[18px]" />
-          </span>
+          <BrandLogoMark className="size-9 group-data-[collapsible=icon]:hidden" />
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
             <div className="text-base font-bold tracking-wide text-sidebar-foreground">
               نخل<span className="text-sidebar-primary">سپا</span>

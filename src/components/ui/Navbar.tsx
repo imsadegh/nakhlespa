@@ -6,6 +6,7 @@ import { bookings } from '@/db/schema'
 import { db } from '@/lib/db'
 import { getCustomerSessionFromCookies } from '@/lib/customer-auth'
 import { desc, eq } from 'drizzle-orm'
+import { BrandLogoMark } from './BrandLogoMark'
 
 export async function Navbar() {
   const session = await getCustomerSessionFromCookies()
@@ -31,9 +32,10 @@ export async function Navbar() {
         borderColor: 'var(--border-base)',
       }}>
 
-      <Link href="/" className="text-lg font-bold hover:opacity-80 transition-opacity"
+      <Link href="/" aria-label="نخلسپا" className="flex items-center gap-2 text-lg font-bold transition-opacity hover:opacity-80"
         style={{ color: 'var(--text-primary)' }}>
-        نخل<span className="text-[#C6A55B]">سپا</span>
+        <BrandLogoMark className="size-9 sm:size-10" />
+        <span className="hidden sm:inline">نخل<span className="text-[#C6A55B]">سپا</span></span>
       </Link>
 
       <div className="hidden sm:flex gap-5">
