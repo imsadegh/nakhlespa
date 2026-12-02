@@ -22,8 +22,16 @@ export function HeroSection() {
         className="lg:grid lg:grid-cols-2 lg:gap-16 lg:items-center"
       >
         <div>
-          <motion.div variants={fadeUp} className="inline-flex items-center gap-2 mb-5 px-4 py-1.5 rounded-full text-[13px] tracking-[2px] text-[#C6A55B] bg-[rgba(198,165,91,0.08)] border border-[rgba(198,165,91,0.22)] shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C6A55B] animate-pulse" />
+          <motion.div
+            variants={fadeUp}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[13px] tracking-[2px] shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+            style={{
+              color: 'var(--accent)',
+              backgroundColor: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+              borderColor: 'color-mix(in srgb, var(--accent) 36%, transparent)',
+            }}
+          >
+            <span className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
             ماساژ و آرامش
           </motion.div>
 

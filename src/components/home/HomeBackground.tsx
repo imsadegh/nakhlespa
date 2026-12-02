@@ -30,7 +30,7 @@ export function HomeBackground({ paused }: { paused: boolean }) {
           color={light ? '#d9cdaf' : '#1c4b39'}
           sheenColor="#e2c384"
           lightMode={light}
-          speed={1.2}
+          speed={2}
           scale={0.9}
           rotation={-0.3}
           depth={0.34}
