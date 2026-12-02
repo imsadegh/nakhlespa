@@ -32,6 +32,20 @@ function iranianDayOfWeek(dateStr: string): number {
   return JS_TO_IR[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()]
 }
 
+function getSlotsUrl(
+  date: string,
+  serviceId: string,
+  gender: string,
+  allServicesChosen: boolean,
+  bookingPlansKey: string,
+  personCount: number,
+) {
+  const params = new URLSearchParams({ date, serviceId, gender })
+  if (allServicesChosen) params.set('bookingPlans', bookingPlansKey)
+  else params.set('count', String(personCount))
+  return `/api/slots?${params}`
+}
+
 export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   const [slots, setSlots] = useState<SlotDTO[]>([])
   const [loading, setLoading] = useState(false)
@@ -41,6 +55,7 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   const [unavailableDates, setUnavailableDates] = useState<Set<string>>(() => new Set())
   const [now, setNow] = useState(() => new Date())
   const dates = getDates(now)
+  const datesKey = dates.join(',')
   const selectedTimeExpired = !!state.date && !!state.startTime && isSlotPast(state.date, state.startTime, now)
 
   useEffect(() => {
@@ -76,16 +91,48 @@ export function Step2DateTime({ state, update, goNext, goBack }: Props) {
   }, [state.gender])
 
   useEffect(() => {
+    if (!firstServiceId || !state.gender) return
+    const controller = new AbortController()
+    let nextDateIndex = 0
+    setUnavailableDates(new Set())
+
+    const checkNextDate = async () => {
+      while (nextDateIndex < dates.length && !controller.signal.aborted) {
+        const date = dates[nextDateIndex++]
+        try {
+          const response = await fetch(
+            getSlotsUrl(date, firstServiceId, state.gender!, allServicesChosen, bookingPlansKey, personCount),
+            { signal: controller.signal },
+          )
+          const data: unknown = await response.json()
+          if (!response.ok || !isSlotDTOList(data) || controller.signal.aborted) continue
+
+          const bookable = hasBookableSlots(data, date)
+          setUnavailableDates(current => {
+            if (controller.signal.aborted) return current
+            const next = new Set(current)
+            if (bookable) next.delete(date)
+            else next.add(date)
+            return next
+          })
+        } catch {
+          if (controller.signal.aborted) return
+        }
+      }
+    }
+
+    void Promise.all(Array.from({ length: Math.min(3, dates.length) }, () => checkNextDate()))
+    return () => controller.abort()
+  }, [firstServiceId, state.gender, allServicesChosen, bookingPlansKey, personCount, datesKey])
+
+  useEffect(() => {
     if (!state.date || !firstServiceId || !state.gender) return
     const requestedDate = state.date
     setSlots([]); update({ startTime: undefined, endTime: undefined })
     setSlotsError(false)
     setLoading(true)
     const controller = new AbortController()
-    const params = new URLSearchParams({ date: state.date, serviceId: firstServiceId, gender: state.gender })
-    if (allServicesChosen) params.set('bookingPlans', bookingPlansKey)
-    else params.set('count', String(personCount))
-    const url = `/api/slots?${params}`
+    const url = getSlotsUrl(state.date, firstServiceId, state.gender, allServicesChosen, bookingPlansKey, personCount)
     fetch(url, { signal: controller.signal })
       .then(async response => {
         const data: unknown = await response.json()
