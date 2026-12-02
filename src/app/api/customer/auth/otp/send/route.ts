@@ -32,9 +32,10 @@ export async function POST(req: NextRequest) {
 
   const code = String(randomInt(100000, 1000000))
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
+  const verificationId = crypto.randomUUID()
 
   await db.insert(verification).values({
-      id: crypto.randomUUID(),
+      id: verificationId,
       identifier: phone,
       value: hashCode(code),
       expiresAt,
@@ -47,6 +48,11 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (process.env.NODE_ENV === 'production') {
       console.error('Customer OTP SMS delivery failed', error)
+      try {
+        await db.delete(verification).where(eq(verification.id, verificationId))
+      } catch (cleanupError) {
+        console.error('Failed to remove undelivered customer OTP verification', cleanupError)
+      }
       return NextResponse.json({ error: 'ارسال پیامک با خطا مواجه شد' }, { status: 502 })
     }
 
