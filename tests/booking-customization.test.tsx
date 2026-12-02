@@ -114,6 +114,15 @@ describe('booking customization step', () => {
     expect(html).not.toContain('lucide-check')
   })
 
+  test('uses a readable two-column layout for customization choices on phones', () => {
+    const html = renderToStaticMarkup(
+      <StepCustomization {...props({ persons: [person('tier-2')] })} defaultExpanded />,
+    )
+
+    expect(html).toContain('grid w-full grid-cols-2 gap-2 sm:flex')
+    expect(html).toContain('min-h-11 w-full min-w-0')
+  })
+
   test('keeps the VIP free kit unavailable for non-VIP services', () => {
     const html = renderToStaticMarkup(
       <StepCustomization {...props({ persons: [person('tier-2')] })} defaultExpanded />,

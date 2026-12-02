@@ -51,7 +51,7 @@ function StepCustomizationContent({ state, update, goNext, goBack, services, cus
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 sm:gap-4">
       <div>
         {customizablePersons.length > 0 ? (
           <>
@@ -79,7 +79,7 @@ function StepCustomizationContent({ state, update, goNext, goBack, services, cus
         )}
       </div>
 
-      {isExpanded && <div id="booking-customization-panel" className="flex flex-col gap-4">
+      {isExpanded && <div id="booking-customization-panel" className="flex flex-col gap-3 sm:gap-4">
       {customizablePersons.map(({ person, personIndex }) => {
         const service = services.find(item => item.id === person.serviceId)
         const tier = service ? getCustomizationTier(service.nameFa, service.tier) : undefined
@@ -91,7 +91,7 @@ function StepCustomizationContent({ state, update, goNext, goBack, services, cus
               <CardTitle className="text-sm">نفر {toPersianNumber(personIndex + 1)}</CardTitle>
               <CardDescription>{service?.nameFa ?? 'انتخاب‌های شما'}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-3 sm:gap-4">
               {(Object.keys(CUSTOMIZATION_OPTIONS) as CustomizationKey[]).map(key => {
                 if (key === 'poultice') {
                   return (
@@ -120,7 +120,7 @@ function StepCustomizationContent({ state, update, goNext, goBack, services, cus
                       onValueChange={values => values[0] && setCustomization(personIndex, key, values[0])}
                       disabled={isVipLoofah}
                       aria-label={CUSTOMIZATION_FIELD_LABELS[key]}
-                      className="flex w-full flex-wrap gap-2"
+                      className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap"
                     >
                       {displayOptions.filter(option => isBookableCustomization(key, option.code)).map(option => {
                         const selected = customization[key] === option.code
@@ -131,7 +131,7 @@ function StepCustomizationContent({ state, update, goNext, goBack, services, cus
                             value={option.code}
                             disabled={disabled}
                             className={cn(
-                              'h-auto min-h-9 flex-1 whitespace-normal px-2.5 py-2 text-xs leading-5',
+                              'h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2 text-xs leading-5 sm:min-h-9 sm:flex-1',
                               selected && 'border-foreground !bg-foreground !text-background shadow-sm hover:!bg-foreground hover:!text-background aria-pressed:!bg-foreground aria-pressed:!text-background data-[state=on]:!bg-foreground data-[state=on]:!text-background',
                             )}
                           >
